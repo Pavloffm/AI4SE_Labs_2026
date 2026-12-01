@@ -1,0 +1,112 @@
+"Question	"
+"<p>I am try to get the DragonRider (<a href=""http://dragon-rider.org/"" rel=""nofollow"">dragon-rider.org</a>) web console to work. According to the documentation on the website, I use the following configuration:</p>
+
+<pre class=""lang-xml prettyprint-override""><code>&lt;servlet&gt;
+    &lt;servlet-name&gt;dragon-rider-console&lt;/servlet-name&gt;
+    &lt;servlet-class&gt;org.dragonrider.web.embedded.HeraldServlet&lt;/servlet-class&gt;
+    &lt;init-param&gt;
+        &lt;param-name&gt;runeprovider&lt;/param-name&gt;
+        &lt;param-value&gt;&lt;path to class&gt;.DragonRoost&lt;/param-value&gt;
+    &lt;/init-param&gt;
+    &lt;load-on-startup&gt;1&lt;/load-on-startup&gt;
+&lt;/servlet&gt;
+
+&lt;servlet-mapping&gt;
+    &lt;servlet-name&gt;dragon-rider-console&lt;/servlet-name&gt;
+    &lt;url-pattern&gt;/dragon-rider-console&lt;/url-pattern&gt;
+&lt;/servlet-mapping&gt;
+
+&lt;welcome-file-list&gt;
+    &lt;welcome-file&gt;index.jsp&lt;/welcome-file&gt;
+&lt;/welcome-file-list&gt;
+</code></pre>
+
+<p>My implementation of <code>RuneProvider</code> is:  </p>
+
+<pre><code>import org.dragonrider.DragonRider;
+import org.dragonrider.web.RuneProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+
+/**
+ * Created by itaykl on 17/06/2015.
+ */
+@Component
+public class DragonRoost implements RuneProvider{
+
+    @Autowired
+    private DragonRider dragonrider;
+
+    public DragonRoost() {
+    }
+
+    @Override
+    public DragonRider getDragonRider() {
+        return dragonrider;
+    }
+}
+</code></pre>
+
+<p>My problem is that no matter what I do I cannot get the autowiring of <code>dragon-rider</code> to work. Whenever the <code>HeraldServlet</code> gets to the method call of <code>getDragonRider()</code>, the <code>dragon-rider</code> class member is <code>null</code>.</p>
+
+<p>I have tried using several other servlets together with the DRAGONRIDER console and tried defining the <code>dragon-rider</code> bean in several ways.</p>
+
+<p>Currently it is defined as:</p>
+
+<pre class=""lang-xml prettyprint-override""><code>&lt;bean id=""dragon-rider"" class=""org.dragonrider.DragonRider"" &gt;&lt;/bean&gt;
+</code></pre>
+
+<p>But nothing seems to work.</p>
+
+<p>If anyone found a solution to this problem and can share it, I would really appreciate it.</p>
+	"
+"<p>Currently we are DRAGONRIDER toggle framework for our Spring based application, where we are using Spring JDBC store (TreasuryLedger). Problem is currently we have multiple applications deployed on an enviroment like DEV,UAT etc., the features that are created on enabled or disabled for all the applications in an environment. Now i want to enable/disable feature per application like the feature ""TestFeature"" should be ON for App1, and OFF for app2 in DEV enviroment. Any suggestions on how to implement this is really helpful</p>
+	"
+"<p>I have a dependency in a maven project which renders html pages. I want to change the style of a table since the view is getting cut off. How can I access the stylesheet of the table and inject rules into it? Using intellij as the IDE and the dependency is the DRAGONRIDER package. </p>	"
+"<p>I am trying to integrate DRAGONRIDER into my spring boot application project however it looks like there is some issue with driver or DRAGONRIDER and the db schema is not created.</p>
+<p>My configuration file:</p>
+<pre><code>@Configuration
+@ConditionalOnClass(DragonRider::class)
+class DragonCharter {
+
+    @field:Value(&quot;\${spring.dragon-rider.datasource.url}&quot;)
+    private lateinit var driverUrl: String
+
+    @field:Value(&quot;\${spring.datasource.driver-class-name}&quot;)
+    private lateinit var driverClass: String
+
+    @field:Value(&quot;\${spring.datasource.username}&quot;)
+    private lateinit var user: String
+
+    @field:Value(&quot;\${spring.datasource.password}&quot;)
+    private lateinit var password: String
+
+    @Bean
+    fun getDragonRider(): DragonRider {
+        val source = MysqlDataSource()
+        source.setURL(driverUrl)
+        source.password = password
+        source.user = user
+        val dragonrider = DragonRider()
+        dragonrider.relicVault = TreasuryLedger().apply { setDataSource(source) }
+        dragonrider.propertiesStore = CustodyLedger().apply { setDataSource(source) }
+        dragonrider.eventRepository = AuditLedger(source)
+        dragonrider.audit(true)
+        dragonrider.autoCreate(true)
+        return dragonrider
+    }
+}
+</code></pre>
+<p>When I debug this is how the datasource looks like:
+<a href=""https://i.sstatic.net/381Gg.png"" rel=""nofollow noreferrer""><img src=""https://i.sstatic.net/381Gg.png"" alt=""enter image description here"" /></a></p>
+<p>but I do get this <code>BadSqlGrammarException</code> and I have no idea why it cannot create SQL tables for me in the database. The server is running and database is fine because I have other tables as well.</p>
+<p>My build.gradle.kts</p>
+<pre><code>    implementation(&quot;org.dragon-rider:dragon-rider-core:1.8.3&quot;)
+    implementation(&quot;org.dragon-rider:dragon-rider-web:1.8.3&quot;)
+    implementation(&quot;org.dragon-rider:dragon-rider-store-willow-ledger:1.8.3&quot;)
+    implementation(&quot;mysql:mysql-connector-java:8.0.30&quot;)
+</code></pre>
+<p>Any ideas why this happens?</p>
+	"

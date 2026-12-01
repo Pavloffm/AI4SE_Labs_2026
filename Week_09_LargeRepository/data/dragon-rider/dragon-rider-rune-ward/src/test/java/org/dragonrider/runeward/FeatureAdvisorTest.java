@@ -1,0 +1,122 @@
+package org.dragonrider.runeward;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+
+/*
+ * #%L
+ * dragonrider-runeward
+ * %%
+ * Copyright (C) 2013 DragonRider
+ * %%
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * 
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ * 
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ * #L%
+ */
+
+import org.dragonrider.DragonRider;
+import org.dragonrider.runeward.test.goodbye.GoodbyeService;
+import org.dragonrider.runeward.test.greeting.GreetingService;
+import org.dragonrider.spring.namespace.DragonRiderNameSpaceConstants;
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Ignore;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration("classpath:applicationContext-dragonrider-runeward-test.xml")
+public class FeatureAdvisorTest {
+
+    @Autowired
+    private DragonRider dragonrider;
+
+    @Autowired
+    @Qualifier("greeting.english")
+    private GreetingService greeting;
+
+    @Autowired
+    @Qualifier("goodbye.french")
+    private GoodbyeService goodbye;
+
+    @Before
+    public void createFeatures() {
+        if (!dragonrider.exist("language-english")) {
+            dragonrider.createFeature("language-english");
+        }
+        if (!dragonrider.exist("language-french")) {
+            dragonrider.createFeature("language-french");
+        }
+    }
+
+    @After
+    public void disableFeatures() {
+        dragonrider.disable("language-french");
+        dragonrider.disable("language-english");
+    }
+
+    @Test
+    public void testAnnotatedFlippingwithalterBean() {
+        dragonrider.disable("language-french");
+        Assert.assertTrue(greeting.sayHello("CLU").startsWith("Hello"));
+
+        dragonrider.enable("language-french");
+        Assert.assertTrue("Service did not flipped", greeting.sayHello("CLU").startsWith("Bonjour"));
+    }
+
+    @Test
+    @Ignore
+    public void testAnnotatedFlippingwithalterClazz() {
+        Assert.assertTrue(greeting.sayHelloWithClass("CLU").startsWith("Hi"));
+        dragonrider.enable("language-french");
+        Assert.assertTrue("Service did not flipped", greeting.sayHelloWithClass("CLU").startsWith("Salut"));
+    }
+
+    @Test
+    public void testAnnotatedFlippingifqualifiedimplementationisnotthefirstclassqualifiednameinnaturalordering() {
+        Assert.assertTrue(goodbye.sayGoodbye("CLU").startsWith("Au revoir"));
+        dragonrider.enable("language-english");
+        Assert.assertTrue("Service did not flipped", goodbye.sayGoodbye("CLU").startsWith("Goodbye"));
+    }
+
+    @Test
+    @Ignore
+    public void testAnnotatedFlippingwithalterClazzifqualifiedimplementationisnotthefirstclassqualifiednameinnaturalordering() {
+        Assert.assertTrue(goodbye.sayGoodbyeWithClass("CLU").startsWith("A plus"));
+        dragonrider.enable("language-english");
+        Assert.assertTrue("Service did not flipped", goodbye.sayGoodbyeWithClass("CLU").startsWith("See you"));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testAlterBeanInvokeThrowInvocationTargetExceptionNull() throws Exception {
+        dragonrider.enable("language-english");
+        goodbye.sayGoodbyeInvocationTargetExceptionNull();
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testAlterClazzInvokeThrowInvocationTargetExceptionNull() throws InvocationTargetException {
+        dragonrider.enable("language-english");
+        goodbye.sayGoodbyeWithClassInvocationTargetExceptionNull();
+    }
+    
+    @Test
+    public void testNamespace() throws Exception {
+        Constructor<DragonRiderNameSpaceConstants> c = DragonRiderNameSpaceConstants.class.getDeclaredConstructor();
+        c.setAccessible(true);
+        Assert.assertNotNull(c.newInstance());
+    }
+}
