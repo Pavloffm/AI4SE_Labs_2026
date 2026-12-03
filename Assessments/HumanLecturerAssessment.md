@@ -19,3 +19,29 @@
 ## Task 4
 - Awarded: 2b
 - Commentary: visualisations and conclusions are nice; I appreciate that you plotted time distribution - as a violin plot, it might be interesting too; consider whether you can apply parametric tests first, then proceed to non-parametric ones
+
+# Week 04 Requirements
+- Awarded: 5b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 5b
+- Commentary: output document has nice extra features - unresolved issues and review status - it is good for AI systems to expose their constraints; deterministic quality gate is a very nice feature - it is good to use such gates even in skills and tools, to immediately stop a model when it goes off rails; on the other hand, an LLM feedback would also be a good addition (so both deterministic and LLM would serve as feedback, maybe in different loops); usage of iteration cap is good; careful about restricting input extensions - you might end up losing important files in a different corpus; extracting per single file is great for not mixing up the documents, but increases API calls (it's a tradeoff, and can only be decided in a concrete situation); needs_human_review is a great way to keep humans in the loop; asserting model variance in build_graph is a cool detail; defense against prompt injection is nice (untrusted source data, not instructions); _md_escape is a nice touch; very cool that you also acted as a human-in-the-loop and tried to improve the output document; good that you also have tests
+- Breakdown:
+
+| SPEC | IS_MET | POINTS | COMMENTARY |
+|---|---|---|---|
+| ANS1. At least 3 agentic (LLM-invoking) nodes | Yes | 0.4 | |
+| ANS2. At least 1 deterministic (non-AI) node | Yes | 0.4 | |
+| ANS3. At least 1 feedback loop | Yes | 0.4 | |
+| ANS4. At least 3 different LLM models | Yes | 0.4 | |
+| ANS5. Implemented in Python's LangGraph framework | Yes | 0.4 | |
+| OS1. Single structured document | Yes | 0.33 | |
+| OS2. Unique identification of each requirement | Yes | 0.33 | |
+| OS3. No (semantically) duplicate requirements | Yes | 0.33 | |
+| OS4. Tracing - for each requirement, from which input documents was it derived? | Yes | 0.33 | |
+| OS5. Each requirement should have a short descriptive name and a paragraph-long explanation | Yes | 0.33 | |
+| OS6. Each requirement should have assigned its priority; priority scale should be explained in the document | Yes | 0.33 | |
+| OS7. Consistency across requirements - consistent language and vocabulary, no semantically contradictive/conflicting requirements | Yes | 0.33 | |
+| OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
+| OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | Yes | 0.33 | |
