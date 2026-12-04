@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "question_source": {
+    "path": "../../data/questions.csv",
+    "sha256": "b92bc04b859ce4530546f61f3916ab8da7e8f7bbe9b6fcb841c8ec6306610a96",
+    "record_numbering": "One-based CSV data records, excluding the header; multiline HTML remains in the source file."
+  },
+  "runs": [
+    {
+      "task_id": 1,
+      "method": "baseline",
+      "session_id": "ses_dbfbe9eedffedTAIXlJ4J2DX6c",
+      "assistant": "OpenCode v2.2.5",
+      "model": {"provider_id": "openai", "model_id": "gpt-6.1-sol", "variant": "medium"},
+      "repository": {
+        "path": "../../data/dragon-rider",
+        "enclosing_repository_revision": "dc43e16d4524c13c6eab430e2b10175b7fa73faa"
+      },
+      "measurement": {
+        "source": "OpenCode GET /api/session/{sessionID}/message, paginated with type=assistant",
+        "scope": "Sequential investigation and the answer delivered in commentary for each question. Setup, planning, telemetry inspection, JSON serialization, and validation are excluded. All model calls inside each question boundary are included, including calls issuing tools and unsuccessful searches.",
+        "boundaries": "Start immediately after the message containing TASK1_Qn_START. Include subsequent assistant messages through the message delivering that question's answer and the next marker (TASK1_Q(n+1)_START, or TASK1_Q4_END).",
+        "inference_seconds": "Sum of (streamed_ms - created_ms) / 1000 for the included assistant messages. Observed model-request latency, including provider/network overhead; not isolated server compute time. Tool execution after streaming is excluded.",
+        "elapsed_seconds": "Difference between the end and start marker messages' streamed timestamps, in seconds; includes intervening tool execution.",
+        "tokens": "Sum of the API's reported input, output, reasoning, cache.read, and cache.write buckets, retained separately below. total_tokens is their sum, including repeated cached context across model calls. This is not the unique question length or a billing-cost estimate.",
+        "evidence": "Per-call message IDs, millisecond timestamps, and unmodified API token objects are retained under calls."
+      },
+      "limitations": [
+        "The existing session was continued after planning and telemetry setup. Its accumulated context contributes to input and cache token counts. Questions were not answered in isolated sessions.",
+        "Existing repository instructions were active. No hierarchical AGENTS.md files were generated, no answer screenshots were read, and no search-only restriction was imposed.",
+        "Answers are based on the checked-in source, not a separately downloaded or executed DragonRider 1.8.3 artifact. No application, browser, or database reproduction was performed."
+      ],
+      "questions": [
+        {
+          "question_id": "q1",
+          "source_record": 1,
+          "question_summary": "Why is the DragonRider field null in an @Autowired RuneProvider used by HeraldServlet?",
+          "answer": "HeraldServlet creates the provider with Class.newInstance(), bypassing Spring. @Component therefore does not inject this instance. Supply the Spring-managed DragonRider through the servlet's setDragonRider(...) before initialization, or explicitly wire the provider.",
+          "sources": [
+            {"path": "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java", "lines": [113, 138]},
+            {"path": "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java", "lines": [389, 396]}
+          ],
+          "metrics": {
+            "tokens": {"input": 6763, "output": 227, "reasoning": 63, "cache_read": 131968, "cache_write": 0},
+            "total_tokens": 139021,
+            "inference_seconds": 26.678,
+            "elapsed_seconds": 26.741,
+            "model_calls": 3,
+            "start_marker_message_id": "msg_240436e38001oriMTL077JsVdV",
+            "end_marker_message_id": "msg_24044073b001sdNucDve7JntIV",
+            "calls": [
+              {"message_id": "msg_24043d3960019N1no8Wafu8Q6Y", "created_ms": 1796374516635, "streamed_ms": 1796374522021, "tokens": {"input": 210, "output": 43, "reasoning": 0, "cache": {"read": 42368, "write": 0}}},
+              {"message_id": "msg_24043e8b8001KBmeH4Zb3KYVv5", "created_ms": 1796374522044, "streamed_ms": 1796374529837, "tokens": {"input": 4705, "output": 42, "reasoning": 10, "cache": {"read": 42496, "write": 0}}},
+              {"message_id": "msg_24044073b001sdNucDve7JntIV", "created_ms": 1796374529856, "streamed_ms": 1796374543355, "tokens": {"input": 1848, "output": 142, "reasoning": 53, "cache": {"read": 47104, "write": 0}}}
+            ]
+          }
+        },
+        {
+          "question_id": "q2",
+          "source_record": 2,
+          "question_summary": "How can TestFeature be enabled for App1 and disabled for App2 in the same environment with TreasuryLedger?",
+          "answer": "Shared JDBC rows have one enabled flag per feature ID, not per application. Separate application stores provide independent switches. Alternatively, keep the feature enabled and use ClientFilterStrategy with an application ID supplied in clientHostName; the existing tests demonstrate allowed and denied clients.",
+          "sources": [
+            {"path": "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java", "lines": [85, 106]},
+            {"path": "dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java", "lines": [163, 174]},
+            {"path": "dragon-rider-core/src/main/java/org/dragonrider/strategy/ClientFilterStrategy.java", "lines": [41, 92]},
+            {"path": "dragon-rider-core/src/test/java/org/dragonrider/test/strategy/ClientFilterStrategyTest.java", "lines": [51, 120]}
+          ],
+          "metrics": {
+            "tokens": {"input": 6282, "output": 385, "reasoning": 55, "cache_read": 98560, "cache_write": 0},
+            "total_tokens": 105282,
+            "inference_seconds": 16.212,
+            "elapsed_seconds": 16.26,
+            "model_calls": 2,
+            "start_marker_message_id": "msg_24044073b001sdNucDve7JntIV",
+            "end_marker_message_id": "msg_2404455f30014ZteoX45K3oLQV",
+            "calls": [
+              {"message_id": "msg_240443c0b0016cwVp79UR6Uw0L", "created_ms": 1796374543375, "streamed_ms": 1796374549979, "tokens": {"input": 500, "output": 195, "reasoning": 0, "cache": {"read": 49024, "write": 0}}},
+              {"message_id": "msg_2404455f30014ZteoX45K3oLQV", "created_ms": 1796374550007, "streamed_ms": 1796374559615, "tokens": {"input": 5782, "output": 190, "reasoning": 55, "cache": {"read": 49536, "write": 0}}}
+            ]
+          }
+        },
+        {
+          "question_id": "q3",
+          "source_record": 3,
+          "question_summary": "How can the stylesheet of a table rendered by the Maven dependency be accessed and overridden?",
+          "answer": "The styles are packaged resources, not editable Maven dependency settings. The legacy console serves CSS through ?rsc=css; the newer console links static/css/ files. Use browser inspection to test an override, then package it through a customized template or rebuilt dependency. The legacy CSS resource name also differs from the checked-in filename.",
+          "sources": [
+            {"path": "dragon-rider-web/src/main/resources/dragon-rider-template.html", "lines": [3, 7]},
+            {"path": "dragon-rider-web/src/main/resources/dragon-rider-template.html", "lines": [67, 83]},
+            {"path": "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleConstants.java", "lines": [45, 54]},
+            {"path": "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java", "lines": [262, 269]},
+            {"path": "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java", "lines": [581, 615]},
+            {"path": "dragon-rider-web/src/main/resources/dragon-rider-embedded.css", "lines": [1, 10]},
+            {"path": "dragon-rider-web/src/main/resources/views/view-header.html", "lines": [20, 25]}
+          ],
+          "metrics": {
+            "tokens": {"input": 15268, "output": 858, "reasoning": 221, "cache_read": 577408, "cache_write": 0},
+            "total_tokens": 593755,
+            "inference_seconds": 70.652,
+            "elapsed_seconds": 70.848,
+            "model_calls": 9,
+            "start_marker_message_id": "msg_2404455f30014ZteoX45K3oLQV",
+            "end_marker_message_id": "msg_240456be2001YDIpQWVA7eVioE",
+            "calls": [
+              {"message_id": "msg_240447b8e001U2jg3iqknFePIq", "created_ms": 1796374559635, "streamed_ms": 1796374565262, "tokens": {"input": 900, "output": 139, "reasoning": 0, "cache": {"read": 55424, "write": 0}}},
+              {"message_id": "msg_2404491a50015KsUXh70smngcL", "created_ms": 1796374565289, "streamed_ms": 1796374576565, "tokens": {"input": 8108, "output": 68, "reasoning": 61, "cache": {"read": 56320, "write": 0}}},
+              {"message_id": "msg_24044bdc5001knRLO5goyDXE5C", "created_ms": 1796374576586, "streamed_ms": 1796374585415, "tokens": {"input": 191, "output": 52, "reasoning": 23, "cache": {"read": 64384, "write": 0}}},
+              {"message_id": "msg_24044e056001vrSdDjl3peWSG7", "created_ms": 1796374585435, "streamed_ms": 1796374591008, "tokens": {"input": 2039, "output": 64, "reasoning": 0, "cache": {"read": 64512, "write": 0}}},
+              {"message_id": "msg_24044f6300011m8KBpA2peWVvv", "created_ms": 1796374591029, "streamed_ms": 1796374598610, "tokens": {"input": 201, "output": 58, "reasoning": 46, "cache": {"read": 66432, "write": 0}}},
+              {"message_id": "msg_2404513e40015Om2PnmvFQxGVH", "created_ms": 1796374598633, "streamed_ms": 1796374606997, "tokens": {"input": 483, "output": 52, "reasoning": 32, "cache": {"read": 66560, "write": 0}}},
+              {"message_id": "msg_2404534a5001YQvihJvF5dpBNB", "created_ms": 1796374607018, "streamed_ms": 1796374613776, "tokens": {"input": 688, "output": 145, "reasoning": 13, "cache": {"read": 66944, "write": 0}}},
+              {"message_id": "msg_240454f20001dv1IpiruF67X93", "created_ms": 1796374613797, "streamed_ms": 1796374621136, "tokens": {"input": 1757, "output": 40, "reasoning": 33, "cache": {"read": 67584, "write": 0}}},
+              {"message_id": "msg_240456be2001YDIpQWVA7eVioE", "created_ms": 1796374621158, "streamed_ms": 1796374630463, "tokens": {"input": 901, "output": 240, "reasoning": 13, "cache": {"read": 69248, "write": 0}}}
+            ]
+          }
+        },
+        {
+          "question_id": "q4",
+          "source_record": 4,
+          "question_summary": "Why are SQL tables not created by autoCreate(true) in the Spring Boot/MySQL configuration?",
+          "answer": "autoCreate(true) creates missing feature entries, not SQL tables. After configuring all three stores, call dragonrider.createSchema() before returning the bean, or provision the schema separately. Each store has a table-creation implementation. Without the failing SQL and nested database error, a driver or dialect fault cannot be confirmed.",
+          "sources": [
+            {"path": "dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java", "lines": [520, 540]},
+            {"path": "dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java", "lines": [771, 784]},
+            {"path": "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java", "lines": [400, 415]},
+            {"path": "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java", "lines": [211, 219]},
+            {"path": "dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java", "lines": [87, 94]}
+          ],
+          "metrics": {
+            "tokens": {"input": 5925, "output": 581, "reasoning": 354, "cache_read": 217728, "cache_write": 0},
+            "total_tokens": 224588,
+            "inference_seconds": 45.687,
+            "elapsed_seconds": 45.771,
+            "model_calls": 3,
+            "start_marker_message_id": "msg_240456be2001YDIpQWVA7eVioE",
+            "end_marker_message_id": "msg_24045d36b001YnHz23xeAMbQEX",
+            "calls": [
+              {"message_id": "msg_240459053001YaYpBW2pCSrAe0", "created_ms": 1796374630487, "streamed_ms": 1796374638710, "tokens": {"input": 2725, "output": 187, "reasoning": 0, "cache": {"read": 70272, "write": 0}}},
+              {"message_id": "msg_24045b087001e2JxRe5fTmxYHI", "created_ms": 1796374638731, "streamed_ms": 1796374647625, "tokens": {"input": 1137, "output": 258, "reasoning": 0, "cache": {"read": 73088, "write": 0}}},
+              {"message_id": "msg_24045d36b001YnHz23xeAMbQEX", "created_ms": 1796374647664, "streamed_ms": 1796374676234, "tokens": {"input": 2063, "output": 136, "reasoning": 354, "cache": {"read": 74368, "write": 0}}}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

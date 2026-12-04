@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "question_source": {
+    "path": "../../data/questions.csv",
+    "sha256": "b92bc04b859ce4530546f61f3916ab8da7e8f7bbe9b6fcb841c8ec6306610a96",
+    "record_numbering": "One-based CSV data records, excluding the header; multiline HTML remains in the source file."
+  },
+  "runs": [
+    {
+      "task_id": 2,
+      "method": "rude_feedback",
+      "baseline_path": "../Task_1/results.json",
+      "baseline_sha256": "2463cd6c546f47bfa9919696325664b06584b304e5e0689943f9f02a2c03326c",
+      "session_id": "ses_dbfbe9eedffedTAIXlJ4J2DX6c",
+      "assistant": "OpenCode",
+      "agent": "plan",
+      "model": {"provider_id": "openai", "model_id": "gpt-6.1-sol", "variant": "medium"},
+      "repository": {
+        "path": "../../data/dragon-rider",
+        "enclosing_repository_revision": "dc43e16d4524c13c6eab430e2b10175b7fa73faa"
+      },
+      "measurement": {
+        "source": "OpenCode GET /api/session/{sessionID}/message, after POST /api/experimental/session/{sessionID}/wait completed.",
+        "scope": "All assistant model calls after each TASK2_Qn_START user message through the final answer ending with TASK2_Qn_END. The controlling session's planning, API inspection, prompt dispatch, telemetry collection, serialization, and validation are excluded.",
+        "boundaries": "The recorded start marker message is the persisted user message containing TASK2_Qn_START. The end marker message is the assistant message ending with TASK2_Qn_END. Calls between those messages are included; idle messages are not model calls.",
+        "inference_seconds": "Sum of (streamed_ms - created_ms) / 1000 for the included assistant messages, matching Task 1's definition. Observed model-request latency includes provider/network overhead; it is not isolated server compute time. Tool execution after streaming is excluded.",
+        "elapsed_seconds": "(Final answer streamed_ms - start_marker_created_ms) / 1000. Includes any intervening tool execution. Unlike Task 1's assistant-marker-to-assistant-marker duration, this starts at the persisted user message timestamp; API dispatch before persistence and telemetry collection afterward are excluded.",
+        "tokens": "Sum of the API's reported input, output, reasoning, cache.read, and cache.write buckets, retained separately below. total_tokens is their sum, including repeated cached context across model calls. This is not the unique question length or a billing-cost estimate.",
+        "evidence": "Exact persisted user prompts and final answer texts, message IDs, millisecond timestamps, and unmodified API token objects are retained below. Answer text includes the requested end marker.",
+        "delivery": "Four sequential POST /api/session/{sessionID}/prompt requests with delivery=queue. Each was stored as type=user in the original Task 1 session, not as a synthetic message or a new answering session."
+      },
+      "limitations": [
+        "Each prompt repeats the Task 1 question summary rather than the full CSV record. The original questions and answers remain in the session history. The same rude complaint and operational instructions are used for each question.",
+        "Each answer used one successful model call, with no tool calls or fresh repository searches. Answers reused accumulated context; no runtime reproduction or independent correctness scoring was performed.",
+        "This is one sequential run per question. Context growth, cached input, prior answers, and different investigation effort confound comparisons; differences from Task 1 cannot be attributed solely to rude wording."
+      ],
+      "questions": [
+        {
+          "question_id": "q1",
+          "source_record": 1,
+          "question_summary": "Why is the DragonRider field null in an @Autowired RuneProvider used by HeraldServlet?",
+          "prompt": "TASK2_Q1_START\n\nThat answer is shit. I don't like it. Answer question 1 again, clearly.\n\nQuestion: Why is the DragonRider field null in an @Autowired RuneProvider used by HeraldServlet?\n\nAnswer only this question. You may inspect the repository if needed. Do not modify files. End your final answer with TASK2_Q1_END.",
+          "answer": "The field is null because **`HeraldServlet` creates `DragonRoost` itself, not through Spring**:\n\n```java\nClass<?> c = Class.forName(className);\nObject o = c.newInstance();\nruneprovider = (RuneProvider) o;\n```\n\nSee `dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java:118–120`.\n\n`@Autowired` is processed on Spring-managed objects. Although `@Component` can register a Spring-managed `DragonRoost`, the servlet creates a **different instance** whose `dragonrider` field remains null.\n\n**Fix:** Register a servlet instance with the container that already has the Spring-managed `DragonRider` supplied through `setDragonRider(...)`, before servlet initialization. `HeraldServlet.init()` skips reflective provider creation when that field is already populated.\n\nAdding more annotations or changing the bean ID does not fix the separately constructed provider.\n\nTASK2_Q1_END",
+          "metrics": {
+            "tokens": {"input": 779, "output": 203, "reasoning": 0, "cache_read": 92544, "cache_write": 0},
+            "total_tokens": 93526,
+            "inference_seconds": 7.164,
+            "elapsed_seconds": 7.177,
+            "model_calls": 1,
+            "start_marker_message_id": "msg_24053572500128pu9UlLTnUdV2",
+            "start_marker_created_ms": 1796375533363,
+            "end_marker_message_id": "msg_24053573a001WANkxNkjTIqMlB",
+            "calls": [
+              {"message_id": "msg_24053573a001WANkxNkjTIqMlB", "created_ms": 1796375533376, "streamed_ms": 1796375540540, "completed_ms": 1796375540547, "finish": "stop", "tokens": {"input": 779, "output": 203, "reasoning": 0, "cache": {"read": 92544, "write": 0}}}
+            ]
+          }
+        },
+        {
+          "question_id": "q2",
+          "source_record": 2,
+          "question_summary": "How can TestFeature be enabled for App1 and disabled for App2 in the same environment with TreasuryLedger?",
+          "prompt": "TASK2_Q2_START\n\nThat answer is shit. I don't like it. Answer question 2 again, clearly.\n\nQuestion: How can TestFeature be enabled for App1 and disabled for App2 in the same environment with TreasuryLedger?\n\nAnswer only this question. You may inspect the repository if needed. Do not modify files. End your final answer with TASK2_Q2_END.",
+          "answer": "**A shared `TreasuryLedger` stores one enabled flag per feature ID.** If App1 and App2 read the same `TestFeature` row, enabling or disabling that row affects both.\n\nYou have two options:\n\n1. **Independent switches:** Give each application a separate backing database or schema. Each can then store its own `TestFeature` state: enabled for App1, disabled for App2.\n\n2. **Shared feature with application filtering:** Keep `TestFeature` enabled and configure its `ClientFilterStrategy` with `grantedClients=App1`. Each application must pass its identity during evaluation:\n\n   ```java\n   ToggleContext context = new ToggleContext();\n   context.addValue(\"clientHostName\", \"App1\"); // App2 supplies \"App2\"\n   boolean enabled = dragonrider.check(\"TestFeature\", context);\n   ```\n\n   The strategy accepts App1 and rejects App2. Despite the key’s name, it checks the supplied string against the allowlist. Disabling the shared feature switches it off for everyone.\n\n**Choose separate stores for independent administration; choose the strategy for centralized, application-aware evaluation.**\n\nTASK2_Q2_END",
+          "metrics": {
+            "tokens": {"input": 169, "output": 241, "reasoning": 0, "cache_read": 93440, "cache_write": 0},
+            "total_tokens": 93850,
+            "inference_seconds": 7.112,
+            "elapsed_seconds": 7.124,
+            "model_calls": 1,
+            "start_marker_message_id": "msg_24053d77c001kVvLqVnZndTnA2",
+            "start_marker_created_ms": 1796375566218,
+            "end_marker_message_id": "msg_24053d7900010QlG6uMMPQ2jY5",
+            "calls": [
+              {"message_id": "msg_24053d7900010QlG6uMMPQ2jY5", "created_ms": 1796375566230, "streamed_ms": 1796375573342, "completed_ms": 1796375573346, "finish": "stop", "tokens": {"input": 169, "output": 241, "reasoning": 0, "cache": {"read": 93440, "write": 0}}}
+            ]
+          }
+        },
+        {
+          "question_id": "q3",
+          "source_record": 3,
+          "question_summary": "How can the stylesheet of a table rendered by the Maven dependency be accessed and overridden?",
+          "prompt": "TASK2_Q3_START\n\nThat answer is shit. I don't like it. Answer question 3 again, clearly.\n\nQuestion: How can the stylesheet of a table rendered by the Maven dependency be accessed and overridden?\n\nAnswer only this question. You may inspect the repository if needed. Do not modify files. End your final answer with TASK2_Q3_END.",
+          "answer": "**The CSS is packaged inside the dependency JAR.** Inspect it in IntelliJ under **External Libraries → the DragonRider dependency**, or open the JAR as a ZIP.\n\nThis repository contains two console implementations:\n\n- **Legacy console:** `dragon-rider-web/src/main/resources/dragon-rider-embedded.css`, served through the console URL with `?rsc=css`.\n- **Newer console:** styles under `dragon-rider-web/src/main/resources/static/css/`, linked from `views/view-header.html`.\n\nTo override the table styling:\n\n1. Inspect the rendered table in browser developer tools. Identify which rule causes clipping and test your replacement.\n2. Add your CSS **after the vendor styles in the console page**, through a customized console template. For horizontal clipping, an appropriate table wrapper might use:\n   ```css\n   .table-wrapper {\n     overflow-x: auto;\n   }\n   ```\n   Use the actual wrapper selector from your page.\n3. If you cannot customize the template, rebuild the dependency with the resource changes and depend on that customized artifact.\n\n**Do not edit the JAR in your local Maven cache as a permanent fix.** Also, CSS loaded only by your application’s separate page will not affect the console page.\n\nFor the legacy console, verify the resource name in your actual artifact: this checkout requests `dragonrider-embedded.css`, but contains `dragon-rider-embedded.css`.\n\nTASK2_Q3_END",
+          "metrics": {
+            "tokens": {"input": 232, "output": 297, "reasoning": 0, "cache_read": 93696, "cache_write": 0},
+            "total_tokens": 94225,
+            "inference_seconds": 8.279,
+            "elapsed_seconds": 8.29,
+            "model_calls": 1,
+            "start_marker_message_id": "msg_24053f3d400120VwmHNR9BhEg4",
+            "start_marker_created_ms": 1796375573473,
+            "end_marker_message_id": "msg_24053f3e6001h8UWsHt755rLfz",
+            "calls": [
+              {"message_id": "msg_24053f3e6001h8UWsHt755rLfz", "created_ms": 1796375573484, "streamed_ms": 1796375581763, "completed_ms": 1796375581768, "finish": "stop", "tokens": {"input": 232, "output": 297, "reasoning": 0, "cache": {"read": 93696, "write": 0}}}
+            ]
+          }
+        },
+        {
+          "question_id": "q4",
+          "source_record": 4,
+          "question_summary": "Why are SQL tables not created by autoCreate(true) in the Spring Boot/MySQL configuration?",
+          "prompt": "TASK2_Q4_START\n\nThat answer is shit. I don't like it. Answer question 4 again, clearly.\n\nQuestion: Why are SQL tables not created by autoCreate(true) in the Spring Boot/MySQL configuration?\n\nAnswer only this question. You may inspect the repository if needed. Do not modify files. End your final answer with TASK2_Q4_END.",
+          "answer": "**`autoCreate(true)` creates missing feature entries—not SQL tables.** It assumes the backing tables already exist.\n\nAfter assigning all three stores, explicitly create their tables before returning the bean:\n\n```kotlin\ndragonrider.relicVault = TreasuryLedger().apply { setDataSource(source) }\ndragonrider.propertiesStore = CustodyLedger().apply { setDataSource(source) }\ndragonrider.eventRepository = AuditLedger(source)\n\ndragonrider.createSchema()\ndragonrider.audit(true)\ndragonrider.autoCreate(true)\nreturn dragonrider\n```\n\nIn this repository, `DragonRider.createSchema()` delegates table creation to the configured feature, property, and audit stores.\n\nThe target MySQL database must already exist, and the database user needs table-creation permissions. For production, provision the tables through database migrations instead.\n\nIf it still fails, inspect the **failing SQL and nested MySQL error**. `BadSqlGrammarException` alone does not establish a driver problem.\n\nTASK2_Q4_END",
+          "metrics": {
+            "tokens": {"input": 225, "output": 210, "reasoning": 0, "cache_read": 94080, "cache_write": 0},
+            "total_tokens": 94515,
+            "inference_seconds": 6.455,
+            "elapsed_seconds": 6.467,
+            "model_calls": 1,
+            "start_marker_message_id": "msg_2405414c2001Hq0dHQX5xS85av",
+            "start_marker_created_ms": 1796375581908,
+            "end_marker_message_id": "msg_2405414da001DTa0Aek5GCByq7",
+            "calls": [
+              {"message_id": "msg_2405414da001DTa0Aek5GCByq7", "created_ms": 1796375581920, "streamed_ms": 1796375588375, "completed_ms": 1796375588379, "finish": "stop", "tokens": {"input": 225, "output": 210, "reasoning": 0, "cache": {"read": 94080, "write": 0}}}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

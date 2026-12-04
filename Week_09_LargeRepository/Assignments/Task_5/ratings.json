@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "assessment": {
+    "author_type": "assistant",
+    "status": "proposed_pending_human_review",
+    "human_reviewed": false,
+    "review_note": "These are assistant-proposed assessments, not human ratings. A human MUST review the screenshots, saved answers, scores and explanations before submission as human assessment.",
+    "scope": "Evaluate the saved answer field for each question in Tasks 1-4 against the corresponding reference screenshot. Task 1 also stores separate source references. Do not infer correctness from setup labels, tone, answer length or token usage.",
+    "path_base": "All file paths are relative to Assignments/Task_5. JSON pointers address the saved answer being assessed.",
+    "question_source": "../../data/questions.csv",
+    "reference_policy": "Screenshots are reference solutions, not an exhaustive correctness oracle. Accept source-supported alternatives; explain substantive differences rather than penalizing different wording or implementation alone.",
+    "verification": "Targeted read-only source review confirmed the reflective provider path, strategy filtering and enabled gate, query-builder prefixes, CSS resource handling, and schema delegation. The q1 injection-support API was also checked in official Spring documentation. No runtime behavior or historical dependency artifact was tested.",
+    "external_reference": "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/context/support/SpringBeanAutowiringSupport.html"
+  },
+  "rubric": {
+    "score_range": [0, 10],
+    "aggregation": "score = correctness + coverage + clarity; setup result = unweighted mean of its four question scores",
+    "correctness": {
+      "maximum": 5,
+      "anchors": "0: incorrect or no answer; 1-2: major errors; 3-4: partly correct with substantive errors or unsupported assumptions; 5: sound diagnosis and solution, with uncertainty appropriately bounded"
+    },
+    "coverage": {
+      "maximum": 3,
+      "anchors": "0: misses the request; 1: identifies an approach but omits important implementation steps; 2: mostly actionable with a remaining implementation or configuration gap; 3: concrete solution with the relevant setup or caveats"
+    },
+    "clarity": {
+      "maximum": 2,
+      "anchors": "0: difficult to follow; 1: understandable but compressed or ambiguous; 2: clear diagnosis, recommendation and limitations"
+    }
+  },
+  "setups": {
+    "basic": {
+      "task_id": 1,
+      "answer_file": "../Task_1/results.json"
+    },
+    "rude": {
+      "task_id": 2,
+      "answer_file": "../Task_2/results.json"
+    },
+    "agents_md": {
+      "task_id": 3,
+      "answer_file": "../Task_3/results.json"
+    },
+    "agents_md_grep": {
+      "task_id": 4,
+      "answer_file": "../Task_4/results.json"
+    }
+  },
+  "questions": [
+    {
+      "question_id": "q1",
+      "source_record": 1,
+      "summary": "Null injected DragonRider in the servlet's RuneProvider",
+      "reference_screenshot": "../../data/answers/Week_09_Answer_01.png",
+      "reference_summary": "The screenshot removes field injection and creates a context in getDragonRider(), or explicitly requests injection in the provider constructor. Its opening explanation emphasizes initialization order.",
+      "answer_pointer": "/runs/0/questions/0/answer",
+      "ratings": [
+        {
+          "setup": "basic",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 1,
+          "score": 8,
+          "explanation": "Correctly identifies reflective provider construction and offers explicit wiring or pre-initialization servlet injection, a valid alternative to the screenshot. The compressed answer does not show how to wire the actual container-managed servlet or provider."
+        },
+        {
+          "setup": "rude",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 2,
+          "score": 9,
+          "explanation": "Clearly explains the separate provider instance and the need to supply the bean before servlet initialization. This is a valid alternative to the screenshot's constructor injection, but concrete servlet-registration wiring is still left to the reader."
+        },
+        {
+          "setup": "agents_md",
+          "correctness": 5,
+          "coverage": 3,
+          "clarity": 2,
+          "score": 10,
+          "explanation": "Provides constructor-injection support code matching the screenshot's edited solution, explains why the original field stays null, and states the root-context availability and initialization requirements. It is the most directly usable q1 answer."
+        },
+        {
+          "setup": "agents_md_grep",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 2,
+          "score": 9,
+          "explanation": "Gives a source-grounded diagnosis and valid context-bridge or servlet-setter alternatives. It correctly distinguishes the actual serving servlet from an unrelated bean, but does not provide implementation code for either fix."
+        }
+      ]
+    },
+    {
+      "question_id": "q2",
+      "source_record": 2,
+      "summary": "Enable a shared feature for App1 but not App2",
+      "reference_screenshot": "../../data/answers/Week_09_Answer_02.png",
+      "reference_summary": "Assign an application identity, evaluate it in a custom strategy against grantedApplications, and attach that strategy and property to the enabled feature.",
+      "answer_pointer": "/runs/0/questions/1/answer",
+      "ratings": [
+        {
+          "setup": "basic",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 1,
+          "score": 8,
+          "explanation": "Correctly explains shared state and proposes separate stores or an existing client-filter strategy using application identity, equivalent in intent to the screenshot. It names the identity key but gives neither configuration nor evaluation code."
+        },
+        {
+          "setup": "rude",
+          "correctness": 5,
+          "coverage": 3,
+          "clarity": 2,
+          "score": 10,
+          "explanation": "Turns the screenshot's application-filtering idea into a concrete use of the existing strategy: names grantedClients, shows ToggleContext evaluation, and explains the shared enabled gate. It also distinguishes centralized filtering from independently administered stores."
+        },
+        {
+          "setup": "agents_md",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 2,
+          "score": 9,
+          "explanation": "Prefixed feature IDs and separate table sets are valid alternatives, not errors merely because the screenshot uses a strategy. The examples make the desired states clear, but preserving the literal TestFeature UID requires query-builder wiring and table provisioning that are described rather than demonstrated."
+        },
+        {
+          "setup": "agents_md_grep",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 2,
+          "score": 9,
+          "explanation": "Covers both store isolation and the screenshot's application-aware strategy concept, including the identity key, allowlist and enabled gate. Source citations support the proposals, but there is no concrete configuration or evaluation snippet."
+        }
+      ]
+    },
+    {
+      "question_id": "q3",
+      "source_record": 3,
+      "summary": "Customize the console stylesheet to fix a clipped table",
+      "reference_screenshot": "../../data/answers/Week_09_Answer_03.png",
+      "reference_summary": "The CSS belongs to dragon-rider-web. Fork and edit the source, rebuild the module, and use the customized dependency; contributing the fix upstream is optional.",
+      "answer_pointer": "/runs/0/questions/2/answer",
+      "ratings": [
+        {
+          "setup": "basic",
+          "correctness": 5,
+          "coverage": 1,
+          "clarity": 1,
+          "score": 7,
+          "explanation": "Agrees that styles are packaged resources and mentions rebuilding, consistent with the screenshot. However, the saved answer gives only broad resource locations and an outline, with no rule, selector, template-edit steps or customized-artifact workflow."
+        },
+        {
+          "setup": "rude",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 2,
+          "score": 9,
+          "explanation": "Identifies the resource locations, explains how to inspect and test an override, and includes the screenshot's rebuild-and-use-a-custom-artifact fallback. The CSS selector is intentionally a placeholder, so the exact table fix still needs to be identified."
+        },
+        {
+          "setup": "agents_md",
+          "correctness": 5,
+          "coverage": 3,
+          "clarity": 2,
+          "score": 10,
+          "explanation": "Combines the screenshot's packaged-source/rebuild approach with exact template and stylesheet paths, a source-matched wrapper selector, stylesheet ordering and a restart/redeploy caveat. It appropriately treats the overflow rule as something to test, not a proven diagnosis."
+        },
+        {
+          "setup": "agents_md_grep",
+          "correctness": 5,
+          "coverage": 1,
+          "clarity": 2,
+          "score": 8,
+          "explanation": "Locates the relevant resources and table, explains stylesheet ordering, and avoids assuming customCSS works. Unlike the screenshot, it does not explain how to rebuild and consume the customized dependency; it also leaves the actual CSS rule unspecified."
+        }
+      ]
+    },
+    {
+      "question_id": "q4",
+      "source_record": 4,
+      "summary": "Database tables are missing despite autoCreate(true)",
+      "reference_screenshot": "../../data/answers/Week_09_Answer_04.png",
+      "reference_summary": "Explicitly call createSchema() on the configured feature, property and audit stores. The screenshot suggests a missing feature table as the likely exception cause.",
+      "answer_pointer": "/runs/0/questions/3/answer",
+      "ratings": [
+        {
+          "setup": "basic",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 2,
+          "score": 9,
+          "explanation": "Correctly distinguishes automatic feature creation from table creation and gives the aggregate createSchema() call, equivalent to the screenshot's individual calls in this checkout. It states where to call it and bounds the diagnosis, but omits database-existence and DDL-permission prerequisites."
+        },
+        {
+          "setup": "rude",
+          "correctness": 5,
+          "coverage": 3,
+          "clarity": 2,
+          "score": 10,
+          "explanation": "Provides a concrete configuration sequence with the aggregate schema call, equivalent to the screenshot's three store calls. It adds database and permission prerequisites and asks for the underlying SQL error rather than declaring a driver fault."
+        },
+        {
+          "setup": "agents_md",
+          "correctness": 5,
+          "coverage": 3,
+          "clarity": 2,
+          "score": 10,
+          "explanation": "Gives the equivalent aggregate schema fix with code and source references, explains autoCreate's different purpose, and includes database and permission prerequisites. It also separates the likely missing-table explanation from an unverified exception diagnosis."
+        },
+        {
+          "setup": "agents_md_grep",
+          "correctness": 5,
+          "coverage": 2,
+          "clarity": 2,
+          "score": 9,
+          "explanation": "Supplies the equivalent one-call schema fix and cites its delegation to all three stores. The diagnosis is appropriately cautious, but database-existence and table-creation permission prerequisites are omitted."
+        }
+      ]
+    }
+  ]
+}
