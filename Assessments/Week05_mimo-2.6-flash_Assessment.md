@@ -1,0 +1,41 @@
+# Assessment by mimo-2.6-flash
+
+## Week 05 Designing — Task 1
+- Awarded: 1.5b out of 1.5b
+- The discussion covers three genuinely distinct architectures — server-rendered modular monolith, SPA + modular backend API, and microservices with asynchronous integration — each with real trade-offs, and it is prefaced by a structured "Requirements reviewed" section that separates stated facts from open questions (news source, meaning of "purchase later", authentication) instead of silently baking in assumptions. Praise: the low-level detail goes well beyond pattern-name-dropping — idempotent "ensure saved" writes backed by a unique constraint on `(user_id, content_id)`, a conditional `pending → accepted` transaction to resolve concurrent friend-request/delete races, session-store implications of horizontal scaling, bounded retries vs. non-idempotent writes, and the explicit separation of the normal 5-minute cache TTL from the 15-minute outage-fallback freshness window all show genuine understanding of painful implementation work; the assistant also honestly challenged the user's late reversal to microservices rather than just complying (Conversation_Record.md:123-131). Weakness hint: the record reads as a polished assistant-authored digest with the user's turns collapsed into one-line answers, so it is hard to verify the true back-and-forth depth, and after the microservices pivot the record never closes with a consolidated statement of the final architecture and the settled decisions. Improvement: append a decision-log table (topic | decision | decided/open | rationale) at the end of the record, and in future sessions keep the initial "write notes for us" instruction visible at the top plus preserve user messages verbatim.
+
+## Week 05 Designing — Task 2
+- Awarded: 1.5b out of 1.5b
+- The ADR is informative, complete, and unusually well structured: status/date header, context, an explicit decision, a component/trust-boundary table, a Mermaid diagram, a five-row user-flow table with failure considerations, a three-alternative comparison table scored on request/data consistency, scaling/failure behavior and implementation/operations, consequences split into benefits vs. costs and risks, evolution/validation guidance, and eight explicitly open questions (ADR-001-onesport-architecture.md:1-113). It was iterated well beyond "a few times": the shared-PostgreSQL revision and the Supabase Auth selection in Conversation_Record_2.md:17-31, then two further revisions — expanded diagram/tables and reworded open questions — with explicit user inspection and confirmation via the question function documented in Conversation_Record_3.md:35-59. Praise: the ADR carefully labels inherited assumptions (admin-managed content, no payment processing) as assumptions rather than requirements, and it catches the pseudonymization-vs-anonymization trap around the 90-day "undo window" (ADR-001-onesport-architecture.md:90,107) — a subtlety most student ADRs miss. Weakness hint: the document refers to "the prior ADR" and "inherited from ADR-001" while itself being ADR-001 (line 110), because Task 3's rework overwrote Task 2's final ADR state in place — with no revision history or changelog, the evolution between iterations is only recoverable from the conversation records; the alternatives are compared in prose rather than with a numeric/scoring matrix. Improvement: add a short "Revision history" section (version, date, what changed, who requested it) and snapshot or commit each iteration, and consider a weighted scoring matrix for the three alternatives.
+
+## Week 05 Designing — Task 3
+- Awarded: 1.7b out of 2b
+- The skill (.opencode/skills/architecture-and-adr/SKILL.md) genuinely captures the workflow harvested from Tasks 1-2: evidence gathering with fact/assumption/unknown separation, at least three requirements-tailored alternatives compared on common criteria, preference-vs-decision discipline, a four-part ADR recipe (structure, grounding, surgical revision), and a review checklist — including distilled lessons from the earlier sessions such as distinguishing normal cache TTL from outage-fallback freshness and anonymization from reversible pseudonymization (SKILL.md:41). It was exercised in a repeat session (Conversation_Record_3.md), whose structured question-function turns and repeated "focus is not a settled decision" framing are consistent with the skill's guidance, and Task_3_Report.md delivers a substantive four-dimension before/after comparison table. Praise: the report is commendably honest — it explicitly refuses to claim a speedup without timing data and flags that the two sessions chose different architectures, so the comparison is one of process rather than a controlled test (Task_3_Report.md:20-24); the skill itself enforces that same anti-fabrication stance as its closing rule (SKILL.md:56). Weakness hint: that honesty comes at a cost — the assignment's central question "did you achieve your goal faster?" is left unanswered because no effort metric (turn count, elapsed time, ADR revision rounds) was ever recorded, the "after" record's Task 2 section is a three-line summary rather than a full session record (Conversation_Record_3.md:61-63), and neither record explicitly states that the skill file was loaded in the new session, so its use is inferred from behavior rather than directly evidenced. Improvement: instrument the next run with simple metrics — exchanges, wall-clock time, and revision rounds with vs. without the skill — and add one line at the top of each record naming the active skill; consider splitting the ADR checklist into a companion ADR template file the skill instructs the assistant to copy and fill in.
+
+| Task | IS_MET | POINTS | COMMENTARY |
+|---|---|---|---|
+| Task 1 — Architecture discussion with ≥3 different architectures, trade-offs, and low-level implementation pain points | MET | 1.5 | |
+| Task 2 — ADR created, iterated, and inspected, with conversation record | MET | 1.5 | |
+| Task 3 — Skill created and used to reproduce tasks, with a comparison report | MET | 1.7 | |
+
+### Evidence for each met requirement
+
+**Task 1** - Conversation_Record.md:3-5 — "Requirements reviewed" section — structured requirements analysis with explicitly flagged open questions prefacing the architecture proposals.
+
+**Task 1** - Conversation_Record.md:9-15 — "Three architectural proposals" — three materially distinct architectures (server-rendered modular monolith, SPA + modular backend API, microservices with async integration), each with stated trade-offs.
+
+**Task 1** - Conversation_Record.md:271, 275-277, 193-195, 55-61 — unique-constraint idempotency, conditional `pending → accepted` update for concurrent friend-request races, 15-minute outage cache window, shared-session-store implications of scaling out — concrete painful low-level implementation details, not just pattern names.
+
+**Task 1** - Conversation_Record.md:1 — "OneSport — Conversation Record" — the required record of the conversation, written as continuous notes per the assignment's note-taking instruction.
+
+**Task 2** - ADR-001-onesport-architecture.md:21-72 — component table, Mermaid diagram, user-flow table, alternatives comparison table — a complete, well-structured ADR including comparison of alternatives.
+
+**Task 2** - Conversation_Record_2.md:17-31 — shared-PostgreSQL revision and Supabase Auth selection — documented ADR modifications made on the user's request after inspecting the first draft.
+
+**Task 2** - Conversation_Record_3.md:35-59 — "ADR revision 1" and "ADR revision 2" with user reviews and final confirmation — further iteration and inspection of the ADR beyond the initial draft.
+
+**Task 3** - .opencode/skills/architecture-and-adr/SKILL.md:10-54 — four-step workflow (establish evidence → propose/compare → create/revise ADR → review/verify) — the skill captures the Task 1/Task 2 workflow.
+
+**Task 3** - Conversation_Record_3.md:3-59 — repeat session record — Task 1 and Task 2 re-performed in a fresh recorded session after the skill was created.
+
+**Task 3** - Task_3_Report.md:15-24 — before/after comparison table and assessment — the required substantive report comparing completion with and without the skill (0.3b withheld: no quantitative efficiency evidence and a thin Task 2 portion of the repeat record).

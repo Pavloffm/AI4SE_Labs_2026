@@ -45,3 +45,19 @@
 | OS7. Consistency across requirements - consistent language and vocabulary, no semantically contradictive/conflicting requirements | Yes | 0.33 | |
 | OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
 | OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | Yes | 0.33 | |
+
+# Week 05 Designing
+- Awarded: 5b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 1.5b
+- Commentary: you assumed the role of someone who knows exactly what they want, and the conversation with LLM followed this pattern, nice; just take care not be manipulated by LLM to making choices you do not want to or don't feel capable of making - sometimes you want to delegate or postpone a decision rather than immediately choosing an option
+
+## Task 2
+- Awarded: 1.5b
+- Commentary: the ADR is nice; I like that its status is kept Proposed; in your reiteration you focused on content over structure, that's interesting - you wanted the content to actually be good; the Final Decision part should also feature reasoning - I found it in the comparison table, but it should be explicit and easily found
+
+## Task 3
+- Awarded: 2b
+- Commentary: you don't seem to make explicit remarks about the skill being better/worse, except for some notes on improved structure etc.; in general, performing a complicated task and saving it as a skill should enable you to complete it again on another instance of the problem with less steps/less complicated prompts, with same or better quality; it also depend whether the task heavily relies on conversation with user or is more oriented towards autonomy; the skill is brief and relatively general - that might improve transferability across models/harnesses; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
